@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Product 360° Viewer</title>
+
+    <!-- model-viewer web component (official CDN) -->
+    <script type="module"
+      src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js">
+    </script>
+
+    <style>
+      :root {
+        --bg: #f6f6f6;
+        --card: #ffffff;
+        --text: #111827;
+        --muted: #6b7280;
+      }
+      html, body { height: 100%; }
+      body {
+        margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+        background: var(--bg); color: var(--text);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .wrap {
+        width: min(1000px, 92vw);
+        padding: 24px;
+      }
+      .card {
+        background: var(--card);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        overflow: hidden;
+      }
+      header {
+        padding: 20px 24px; border-bottom: 1px solid #eee;
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 16px; flex-wrap: wrap;
+      }
+      header h1 { font-size: 18px; margin: 0; }
+      header .muted { color: var(--muted); font-size: 14px; }
+      model-viewer {
+        width: 100%;
+        height: 64vh;
+        min-height: 420px;
+        background: #fff;
+      }
+      .toolbar {
+        display: flex; gap: 8px; padding: 14px 16px; border-top: 1px solid #eee; flex-wrap: wrap;
+      }
+      .toolbar button, .toolbar input[type="file"] {
+        appearance: none;
+        border: 1px solid #e5e7eb;
+        background: #fff;
+        color: #111827;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .toolbar button:hover { background: #f9fafb; }
+      .toolbar .spacer { flex: 1; }
+      footer {
+        text-align: center; color: var(--muted); font-size: 12px; padding: 10px 0 20px;
+      }
+      .hint {
+        margin-top: 10px; color: var(--muted); font-size: 13px; text-align: center;
+      }
+      @media (max-width: 640px) {
+        model-viewer { height: 58vh; min-height: 360px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="card">
+        <header>
+          <h1>Product 360° Viewer</h1>
+          <div class="muted">Place your <strong>model.glb</strong> next to this file, or use the loader below.</div>
+        </header>
+
+        <model-viewer id="viewer"
+		  src="model.glb"
+		  alt="360° view of the product"
+		  camera-controls
+		  auto-rotate
+		  auto-rotate-delay="0"
+		  rotation-per-second="30deg"
+		  touch-action="pan-y"
+		  ar
+		  ar-modes="webxr scene-viewer quick-look"
+		  shadow-intensity="0.2"
+		  exposure="1"
+		  interaction-prompt="none"
+		  poster="poster.jpg"
+		  reveal="auto">
+		</model-viewer>
+
+        <div class="toolbar">
+          <button id="toggle-rotate" aria-pressed="false">Pause rotate</button>
+          <button id="reset-view">Reset view</button>
+          <div class="spacer"></div>
+          <input id="file-input" type="file" accept=".glb,.gltf" title="Load a GLB/GLTF file" />
+        </div>
+      </div>
+      <div class="hint">Tip: Serve this file via a local server: <code>python -m http.server</code> and open <code>http://localhost:8000/product-viewer.html</code></div>
+      <footer>Built with &lt;model-viewer&gt;</footer>
+    </div>
+
+    <script>
+      const mv = document.getElementById('viewer');
+      const btn = document.getElementById('toggle-rotate');
+      const resetBtn = document.getElementById('reset-view');
+      const fileInput = document.getElementById('file-input');
+
+      btn.addEventListener('click', () => {
+        if (mv.hasAttribute('auto-rotate')) {
+          mv.removeAttribute('auto-rotate');
+          btn.textContent = 'Resume rotate';
+          btn.setAttribute('aria-pressed', 'true');
+        } else {
+          mv.setAttribute('auto-rotate', '');
+          btn.textContent = 'Pause rotate';
+          btn.setAttribute('aria-pressed', 'false');
+        }
+      });
+
+      resetBtn.addEventListener('click', () => {
+        mv.cameraOrbit = '0deg 75deg 100%';
+        mv.fieldOfView = '30deg';
+      });
+
+      fileInput.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        mv.src = url;
+      });
+
+      mv.addEventListener('load', () => {
+        if (!mv.getAttribute('camera-orbit')) {
+          mv.cameraOrbit = '0deg 70deg 100%';
+          mv.fieldOfView = '30deg';
+        }
+      });
+    </script>
+  </body>
+</html>
